@@ -8,9 +8,9 @@ namespace driving
     {
 
         // Rates are in units per second, so a value of 2.5 means the pedal takes 0.4 s to go fully down.
-        constexpr double kThrottleRise = 2.5;
-        constexpr double kThrottleFall = 5.0;
-        constexpr double kBrakeRise = 4.0;
+        constexpr double kThrottleRise = 6;
+        constexpr double kThrottleFall = 6.0;
+        constexpr double kBrakeRise = 6.0;
         constexpr double kBrakeFall = 6.0;
         constexpr double kSteerTurnIn = 1.8;
         constexpr double kSteerReturn = 3.0;

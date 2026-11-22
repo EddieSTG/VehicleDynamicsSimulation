@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>14 DOF Vehicle Dynamics Simulator</title>
+    <title>1993 Mazda MX-5 14-DOF Vehicle Dynamics Simulator</title>
     <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,147 +13,231 @@
 
     <header class="hero">
         <div class="container">
-            <div class="badge">Honours Stage Research Project</div>
-            <h1>14 DOF Vehicle Dynamics Simulator</h1>
-            <p class="subtitle">A high-fidelity mathematical and physics simulation engineered in native C++ and modern OpenGL 3.3, validated against real-world automotive specifications.</p>
+            <div class="badge">Vehicle Dynamics Simulator</div>
+            <h1>1993 Mazda MX-5 14-DOF Simulator</h1>
+            <p class="subtitle">
+                A real-time C++ vehicle dynamics simulation of a rear-wheel-drive 1993 Mazda MX-5 NA,
+                featuring chassis motion, suspension response, tyre slip, wheel spin, and a configurable road course.
+            </p>
             <div class="cta-group">
-                <a href="#architecture" class="btn btn-primary">Explore Architecture</a>
-                <a href="#specifications" class="btn btn-secondary">Vehicle Specs</a>
+                <a href="#architecture" class="btn btn-primary">Explore the Model</a>
+                <a href="#specifications" class="btn btn-secondary">Vehicle Specifications</a>
             </div>
         </div>
     </header>
 
     <main class="container">
-        
+
         <section id="overview" class="section">
             <div class="section-header">
-                <h2>Project Core & Objectives</h2>
+                <h2>Simulation Overview</h2>
                 <div class="accent-line"></div>
             </div>
-            <p>This simulator aims to achieve maximum physical accuracy by computing complete chassis, wheel, and suspension mechanics in real time. It implements a dedicated high-frequency physics integration routine decoupled from the variable graphics rendering pipeline, allowing accurate longitudinal validation of performance statistics.</p>
-            
+            <p>
+                The simulator models a lightweight rear-wheel-drive sports car over a deformable road course.
+                The physics engine advances at a fixed 1 ms timestep using fourth-order Runge-Kutta integration.
+                The graphical application displays the vehicle, road surface, suspension movement, tyre behaviour,
+                telemetry, cameras, and course map in real time.
+            </p>
+
             <div class="grid-3">
                 <div class="card">
-                    <h3>High-Fidelity Physics</h3>
-                    <p>Runge-Kutta 4th Order (RK4) numerical integration solves stiff differential equations at 1000Hz, ensuring absolute stability for sudden tire spikes and high suspension rates.</p>
+                    <h3>14 Degrees of Freedom</h3>
+                    <p>
+                        Six chassis degrees of freedom, four wheel vertical movements, and four independent
+                        wheel-spin states.
+                    </p>
                 </div>
                 <div class="card">
-                    <h3>Live Telemetry</h3>
-                    <p>Real-time data visualization utilizing Dear ImGui and ImPlot overlays key vehicle state parameters directly within the 3D application frame.</p>
+                    <h3>Tyre and Suspension Model</h3>
+                    <p>
+                        Combined longitudinal and lateral tyre slip, friction-circle limiting, spring and damper
+                        suspension, wheel load transfer, and airborne wheel behaviour.
+                    </p>
                 </div>
                 <div class="card">
-                    <h3>State Validation</h3>
-                    <p>A continuous snapshot buffer records the full 14 DOF state history vector, enabling real-time pause/rewind replays and raw CSV exporting for analytical validation.</p>
+                    <h3>Real-Time Telemetry</h3>
+                    <p>
+                        Displays speed, acceleration, attitude, suspension compression, tyre load, slip ratio,
+                        wheel contact, course progress, and camera views.
+                    </p>
                 </div>
             </div>
         </section>
 
         <section id="architecture" class="section">
             <div class="section-header">
-                <h2>Physics & Math Architecture</h2>
+                <h2>Physics Model</h2>
                 <div class="accent-line"></div>
             </div>
-            <p>The vehicle state space is divided into 14 distinct degrees of freedom to capture complex dynamic transients during heavy longitudinal transitions.</p>
-            
+            <p>
+                The vehicle state is divided into 14 physical degrees of freedom. The model uses Newton-Euler
+                chassis dynamics, individual wheel vertical dynamics, wheel rotational dynamics, and fixed-step
+                RK4 integration.
+            </p>
+
             <div class="dof-container">
                 <div class="dof-box">
                     <span class="dof-num">06</span>
                     <h4>Chassis DOFs</h4>
-                    <p>Translation (X, Y, Z) and Rotation (Roll, Pitch, Yaw) defining the rigid body chassis kinematics.</p>
+                    <p>
+                        Three translations and three rotations: longitudinal, lateral, vertical, roll, pitch,
+                        and yaw.
+                    </p>
                 </div>
                 <div class="dof-box">
                     <span class="dof-num">04</span>
-                    <h4>Suspension DOFs</h4>
-                    <p>Independent vertical displacement for each wheel assembly relative to the vehicle base mass.</p>
+                    <h4>Wheel Vertical DOFs</h4>
+                    <p>
+                        Independent vertical movement of the four wheel assemblies against the suspension and
+                        road surface.
+                    </p>
                 </div>
                 <div class="dof-box">
                     <span class="dof-num">04</span>
-                    <h4>Wheel Rotation DOFs</h4>
-                    <p>Independent angular spin velocity tracking for traction torque and brake force slip processing.</p>
+                    <h4>Wheel Spin DOFs</h4>
+                    <p>
+                        Independent rotational speed for each wheel, enabling engine torque, braking, and slip
+                        ratio simulation.
+                    </p>
                 </div>
             </div>
 
             <div class="formula-block">
-                <h3>Aerodynamic Optimization Model</h3>
-                <p>The aerodynamic drag acts against structural acceleration, introducing an active dynamic pitching moment based on the variance between center of gravity and pressure:</p>
-                <div class="math-display">F<sub>d</sub> = ½ · ρ · v² · C<sub>d</sub> · A</div>
-                <p style="margin-top: 15px; font-size: 0.9rem; color: var(--text-muted);">Where &rho; represents atmospheric air density (1.225 kg/m³), C<sub>d</sub> is the specialized ultra-low drag coefficient (0.27), and A indicates the vehicle frontal cross-section area (2.1 m²).</p>
+                <h3>Tyre Force Model</h3>
+                <p>
+                    Longitudinal slip and lateral slip angle are combined into a single tyre-force demand and
+                    limited by the available friction circle.
+                </p>
+                <div class="math-display">
+                    |F| = &mu; &middot; F<sub>z</sub> &middot; tanh(s / (&mu; &middot; F<sub>z</sub>))
+                </div>
+                <p style="margin-top: 15px; font-size: 0.9rem; color: var(--text-muted);">
+                    The model also includes rolling resistance, aerodynamic drag, suspension load transfer,
+                    wheel lift-off, and road-height variation.
+                </p>
             </div>
         </section>
 
         <section id="specifications" class="section">
             <div class="section-header">
-                <h2>Target Profile: VW Polo BlueMotion</h2>
+                <h2>Vehicle Profile: 1993 Mazda MX-5 NA 1.6</h2>
                 <div class="accent-line"></div>
             </div>
-            <p>The engine map, gearing metrics, and weight profiles are closely modeled after a 2015 Volkswagen Polo 1.4 TDI BlueMotion to match rigorous real-world validation baselines.</p>
+            <p>
+                The simulated vehicle is based on the 1993 1.6-litre Mazda MX-5 NA. Published dimensions and
+                performance figures are combined with clearly identified estimated suspension, tyre, inertia,
+                and aerodynamic parameters.
+            </p>
 
             <div class="spec-table-wrapper">
                 <table class="spec-table">
                     <thead>
                         <tr>
                             <th>Parameter</th>
-                            <th>Value / Specification</th>
-                            <th>Application Engineering Impact</th>
+                            <th>Value</th>
+                            <th>Simulation Role</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr>
-                            <td><strong>Engine Variant</strong></td>
-                            <td>CUSA (3-Cylinder Turbo-Diesel)</td>
-                            <td>Requires accurate turbocharger boost lag simulation curve.</td>
+                            <td><strong>Vehicle</strong></td>
+                            <td>1993 Mazda MX-5 NA 1.6</td>
+                            <td>Rear-wheel-drive reference vehicle</td>
                         </tr>
                         <tr>
-                            <td><strong>Peak Power Output</strong></td>
-                            <td>75 PS (74 bhp) @ 3,000–3,750 RPM</td>
-                            <td>Defines the performance plateau ceiling for power metrics.</td>
+                            <td><strong>Simulation Mass</strong></td>
+                            <td>1,035 kg</td>
+                            <td>Approximately 960 kg kerb mass plus a 75 kg driver</td>
                         </tr>
                         <tr>
-                            <td><strong>Peak Torque Map</strong></td>
-                            <td>210 Nm @ 1,500–2,000 RPM</td>
-                            <td>Fed through a high-performance linear interpolation Lookup Table (LUT).</td>
+                            <td><strong>Engine Torque</strong></td>
+                            <td>Up to approximately 130 N&middot;m</td>
+                            <td>Interpolated engine torque curve</td>
                         </tr>
                         <tr>
                             <td><strong>Transmission</strong></td>
-                            <td>5-Speed Manual (Extended BlueMotion Ratios)</td>
-                            <td>Dictates drivetrain rotational inertia calculations per gear ratio.</td>
+                            <td>Five-speed manual</td>
+                            <td>Gear selection, engine speed, and shift interruption</td>
                         </tr>
                         <tr>
-                            <td><strong>Mass Distribution</strong></td>
-                            <td>~1,152 kg (60% Front / 40% Rear Split)</td>
-                            <td>Establishes asymmetric static tire normal forces (F<sub>z</sub>).</td>
+                            <td><strong>Final Drive</strong></td>
+                            <td>4.300:1</td>
+                            <td>Converts engine torque to rear-wheel drive torque</td>
                         </tr>
                         <tr>
                             <td><strong>Wheelbase</strong></td>
-                            <td>2,470 mm</td>
-                            <td>Governs the longitudinal weight transfer delta under braking/acceleration.</td>
+                            <td>2,265 mm</td>
+                            <td>Controls longitudinal load transfer and chassis moments</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Track Width</strong></td>
+                            <td>Approximately 1,419 mm</td>
+                            <td>Controls lateral load transfer and roll response</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Tyres</strong></td>
+                            <td>185/60 R14</td>
+                            <td>0.285 m effective loaded wheel radius</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Steering Limit</strong></td>
+                            <td>0.52 rad</td>
+                            <td>Front-wheel steering angle at full input</td>
                         </tr>
                     </tbody>
                 </table>
             </div>
         </section>
 
+        <section id="course" class="section">
+            <div class="section-header">
+                <h2>Driving Environment</h2>
+                <div class="accent-line"></div>
+            </div>
+            <p>
+                The default course is approximately 610 metres long and contains speed bumps, a pothole,
+                a rippled section, a hill and several corners. Additional straight
+                and bumpy courses are available through the setup menu.
+            </p>
+
+            <div class="grid-3">
+                <div class="card">
+                    <h3>Keyboard Controls</h3>
+                    <p>WASD or the arrow keys control throttle, braking, and steering.</p>
+                </div>
+                <div class="card">
+                    <h3>Six Cameras</h3>
+                    <p>Chase, side, top-down, cabin, and free-orbit camera views are available.</p>
+                </div>
+                <div class="card">
+                    <h3>Vehicle Setup</h3>
+                    <p>Suspension, tyre, grip, brake, drive, steering, and course settings can be adjusted live.</p>
+                </div>
+            </div>
+        </section>
+
         <section id="tech-stack" class="section">
             <div class="section-header">
-                <h2>Software Architecture & Tech Stack</h2>
+                <h2>Software Architecture</h2>
                 <div class="accent-line"></div>
             </div>
             <div class="stack-grid">
                 <div class="stack-item">
-                    <h5>Core Platform</h5>
-                    <p>Native C++ compiled for x64 architecture via Visual Studio 2022 on Windows systems.</p>
+                    <h5>Physics Core</h5>
+                    <p>Native C++20 with a fixed-step RK4 vehicle, tyre, suspension, road, and drivetrain model.</p>
                 </div>
                 <div class="stack-item">
-                    <h5>Graphics Engine</h5>
-                    <p>Modern OpenGL (Version 3.3 Core Profile) running customized vertex and fragment shaders for vector lines.</p>
+                    <h5>Build System</h5>
+                    <p>CMake with Ninja, supporting separate GUI, benchmark, and headless test builds.</p>
                 </div>
                 <div class="stack-item">
-                    <h5>Context & Matrix Math</h5>
-                    <p>GLFW for input window management, GLAD as the extension function loader, and GLM for linear algebra.</p>
+                    <h5>Windowing and UI</h5>
+                    <p>GLFW, Dear ImGui, GLAD, and OpenGL 3.3 provide the interactive application window and interface.</p>
                 </div>
                 <div class="stack-item">
-                    <h5>Package Management</h5>
-                    <p>Microsoft vcpkg architecture pipelines to ensure clean, repeatable multi-environment builds.</p>
+                    <h5>Validation</h5>
+                    <p>Headless tests verify vehicle dynamics, road behaviour, controls, powertrain behaviour, and numerical stability.</p>
                 </div>
             </div>
         </section>
@@ -162,7 +246,7 @@
 
     <footer>
         <div class="container">
-            <p>&copy; 2026 Vehicle Dynamics Simulation Project. Engineered for Academic Honours Dissertation.</p>
+            <p>&copy; 2026 Vehicle Dynamics Simulation Project. 1993 Mazda MX-5 NA vehicle dynamics model.</p>
         </div>
     </footer>
 

@@ -13,9 +13,7 @@ namespace vehicle
     namespace
     {
 
-        // ---------------------------------------------------------------------------------------------
-        // Packing the 24 state values into one array, so the integrator can treat the car as a plain ODE.
-        // ---------------------------------------------------------------------------------------------
+        // Packing the 24 state values into one array, so the integrator can treat the car as a plain ODE
 
         constexpr double kPi = 3.14159265358979323846;
         constexpr std::size_t kStateSize = 24;
@@ -30,7 +28,7 @@ namespace vehicle
         constexpr std::size_t kWheelSpinIndex = 20;     // four wheel spins
 
         // Speed floor for the slip ratio [m/s]. Without it, κ = (ωR − v)/v blows up when the car is stopped.
-        constexpr double kSlipSpeedFloor = 1.0;
+        constexpr double kSlipSpeedFloor = 0.5;
 
         void storeVec3(StateArray &y, std::size_t index, const Vec3 &v)
         {
@@ -77,9 +75,7 @@ namespace vehicle
             return s;
         }
 
-        // ---------------------------------------------------------------------------------------------
         // Geometry and per-corner settings.
-        // ---------------------------------------------------------------------------------------------
 
         bool isFrontCorner(int corner)
         {
@@ -212,9 +208,9 @@ namespace vehicle
             return Vec3{drag, 0.0, 0.0};
         }
 
-        // ---------------------------------------------------------------------------------------------
+        
         // Evaluation of the equations of motion at one state.
-        // ---------------------------------------------------------------------------------------------
+         
 
         struct CornerDetail
         {
@@ -387,9 +383,8 @@ namespace vehicle
             return e;
         }
 
-        // ---------------------------------------------------------------------------------------------
-        // Static equilibrium at rest: the starting pose, with no initial motion.
-        // ---------------------------------------------------------------------------------------------
+        
+        // Static equilibrium at rest: the starting pose, with no initial motion
 
         struct StaticResidual
         {
@@ -488,9 +483,7 @@ namespace vehicle
 
     } // namespace
 
-    // ---------------------------------------------------------------------------------------------
-    // Public functions.
-    // ---------------------------------------------------------------------------------------------
+    // Public functions
 
     Vec3 eulerRatesFromBodyRates(const Vec3 &euler, const Vec3 &bodyRates)
     {
